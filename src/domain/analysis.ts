@@ -27,12 +27,12 @@ export function evaluate(items: Item[], config: Parameters): Result {
   }
   const samples = [...samplesByTime].map(([time, level]) => ({ time, level })).sort((a, b) => a.time - b.time)
   const waterWindows = below(samples, threshold, Math.max(1, safe(config.maxGap)))
-  const intervals = waterWindows.map(span => ({
+  const clippedWindows = waterWindows.map(span => ({
     start: Math.ceil(Math.max(span.start, open) + buffer),
     end: Math.floor(Math.min(span.end, close) - buffer),
   })).filter(span => span.end - span.start >= minWindow)
   const valid = close > open && slope <= allowedSlope
-  const windows = valid ? intervals : []
+  const windows = valid ? clippedWindows : []
   if (slope > allowedSlope) warnings.push({ id: 'slope', title: '坡板超出训练坡比', detail: `实测 ${slope}% 超出训练上限 ${allowedSlope}%。`, value: '改用其他坡板', tone: 'warn' })
   if (close <= open) warnings.push({ id: 'schedule', title: '服务时段倒置', detail: '志愿岗收班时刻须晚于到位时刻。', value: '复核排班', tone: 'warn' })
   const findings: Result['findings'] = windows.map((span, index) => ({
@@ -49,5 +49,6 @@ export function evaluate(items: Item[], config: Parameters): Result {
     ],
     findings: [...warnings, ...findings],
     plot: { title: '各段潮尺与训练净空线', unit: 'cm', variant: 'line', marks: samples.map(sample => ({ label: hourMinute(Math.floor(sample.time)), value: sample.level, limit: threshold })) },
+    windows,
   }
 }

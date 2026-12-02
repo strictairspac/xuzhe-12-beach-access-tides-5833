@@ -2,6 +2,11 @@ import config from '../../brief.json'
 
 export const meta = config
 export const routes = ['/', '/records', '/workbench', '/handoff'] as const
+export const bookingRoute = '/booking'
+export const navItems = [
+  ...routes.map((path, index) => ({ path, label: meta.modules[index] })),
+  { path: bookingRoute, label: '往返预约' },
+] as const
 export const roles = [
   { value: 'operator', label: '录入员' },
   { value: 'reviewer', label: '复核员' },

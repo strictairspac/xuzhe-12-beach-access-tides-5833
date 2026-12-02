@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { exportHandoff } from '../core/exports'
 import { meta, rowTime } from '../core/workspace'
 import { useWorkspace, workspace } from '../store'
@@ -9,6 +9,7 @@ import SectionHead from '../components/SectionHead'
 
 export default function Handoff() {
   const { runs, role, handoffs } = useWorkspace()
+  const navigate = useNavigate()
   const [selected, setSelected] = useState('')
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
@@ -21,7 +22,11 @@ export default function Handoff() {
         <section className="panel"><h2>演算历史</h2><div className="run-list">{runs.map(row => <button key={row.id}
           className="run-choice" aria-pressed={run.id === row.id} onClick={() => { setSelected(row.id); setNote(''); setError('') }}>
           <strong>{row.scenario}</strong><small>{rowTime(row.at)} · {row.inputs.length} 条输入</small>
-        </button>)}</div></section>
+        </button>)}</div>
+          <div className="actions action-row">
+            <Button primary data-testid="handoff-start-booking" onClick={() => navigate(`/booking?runId=${run.id}`)}>用该结果预约往返</Button>
+          </div>
+        </section>
         <section className="panel">
           <div className="actions"><h2>交接凭证</h2><StatusPill tone={signed ? 'good' : 'neutral'}>{signed ? '已签发' : '待签发'}</StatusPill></div>
           {signed ? <p className="signed-note">{signed.note}<br /><small>{rowTime(signed.at)}</small></p> :
